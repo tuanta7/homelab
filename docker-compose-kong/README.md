@@ -7,7 +7,7 @@
 
 ## 1. Gateway Modes
 
-- Traditional Mode
+- Traditional Mode:
 - Declarative Mode (DB-less): Kong can operate with no database, using a single YAML or JSON file that defines all entities. Entity management occurs by editing the file then reloading the gateway
 
 ## 2. Kong Ingress Controller

@@ -21,3 +21,11 @@ cat $HOME/.kube/config
 ```
 
 ## Kong Custom Plugin
+
+### Debug Commands
+
+```sh
+kubectl get pods -n kong
+kubectl describe <kong-gateway-xyz-123> -n kong
+kubectl logs <kong-gateway-xyz-123> -n kong -c proxy --previous
+```
