@@ -17,4 +17,5 @@ install-code-tunnel:
 	tar -xzf vscode_cli.tar.gz
 	sudo install -m 755 code /usr/local/bin/code-tunnel
 	rm -f vscode_cli.tar.gz code
-	code-tunnel tunnel --name home-server
+	code-tunnel tunnel service install --name home-server
+	sudo loginctl enable-linger "$(whoami)"
