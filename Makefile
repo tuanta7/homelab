@@ -12,3 +12,9 @@ install-k9s:
 install-minikube:
 	brew install minikube
 
+install-code-tunnel:
+	curl -fsSL 'https://code.visualstudio.com/sha/download?build=stable&os=cli-alpine-x64' -o vscode_cli.tar.gz
+	tar -xzf vscode_cli.tar.gz
+	sudo install -m 755 code /usr/local/bin/code-tunnel
+	rm -f vscode_cli.tar.gz code
+	code-tunnel tunnel --name home-server
