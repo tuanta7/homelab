@@ -67,6 +67,36 @@ spec:
                     default: default
                   - name: signoz.collector.id
                   - name: service.version
+              signozspanmapper:
+                groups: []
+              signozllmpricing:
+                attrs:
+                  model: gen_ai.request.model
+                  in: gen_ai.usage.input_tokens
+                  out: gen_ai.usage.output_tokens
+                  cache_read: gen_ai.usage.cache_read.input_tokens
+                  cache_write: gen_ai.usage.cache_creation.input_tokens
+                default_pricing:
+                  rules: []
+                output_attrs:
+                  in: signoz.gen_ai.usage.input_tokens.cost
+                  out: signoz.gen_ai.usage.output_tokens.cost
+                  cache_read: signoz.gen_ai.usage.cache_read.input_tokens.cost
+                  cache_write: signoz.gen_ai.usage.cache_write.input_tokens.cost
+                  total: signoz.gen_ai.usage.tokens.cost
+              signozlogsnormalizer: {}
+              filter/drop_stale:
+                error_mode: ignore
+                logs:
+                  log_record:
+                    - time_unix_nano != 0 and time < Now() - Duration("360h")
+                    - time_unix_nano == 0 and observed_time_unix_nano != 0 and observed_time < Now() - Duration("360h")
+                metrics:
+                  datapoint:
+                    - time_unix_nano != 0 and time < Now() - Duration("360h")
+                traces:
+                  span:
+                    - start_time_unix_nano != 0 and start_time < Now() - Duration("360h")
             exporters:
               clickhousetraces:
                 datasource: tcp://signoz-telemetrystore-clickhouse-0-0:9000/signoz_traces
@@ -115,6 +145,9 @@ spec:
                     - otlp
                   processors:
                     - signozspanmetrics/delta
+                    - signozspanmapper
+                    - signozllmpricing
+                    - filter/drop_stale
                     - batch
                   exporters:
                     - clickhousetraces
@@ -124,6 +157,7 @@ spec:
                   receivers:
                     - otlp
                   processors:
+                    - filter/drop_stale
                     - batch
                   exporters:
                     - signozclickhousemetrics
@@ -133,6 +167,8 @@ spec:
                   receivers:
                     - otlp
                   processors:
+                    - signozlogsnormalizer
+                    - filter/drop_stale
                     - batch
                   exporters:
                     - clickhouselogsexporter
@@ -214,6 +250,36 @@ spec:
                     default: default
                   - name: signoz.collector.id
                   - name: service.version
+              signozspanmapper:
+                groups: []
+              signozllmpricing:
+                attrs:
+                  model: gen_ai.request.model
+                  in: gen_ai.usage.input_tokens
+                  out: gen_ai.usage.output_tokens
+                  cache_read: gen_ai.usage.cache_read.input_tokens
+                  cache_write: gen_ai.usage.cache_creation.input_tokens
+                default_pricing:
+                  rules: []
+                output_attrs:
+                  in: signoz.gen_ai.usage.input_tokens.cost
+                  out: signoz.gen_ai.usage.output_tokens.cost
+                  cache_read: signoz.gen_ai.usage.cache_read.input_tokens.cost
+                  cache_write: signoz.gen_ai.usage.cache_write.input_tokens.cost
+                  total: signoz.gen_ai.usage.tokens.cost
+              signozlogsnormalizer: {}
+              filter/drop_stale:
+                error_mode: ignore
+                logs:
+                  log_record:
+                    - time_unix_nano != 0 and time < Now() - Duration("360h")
+                    - time_unix_nano == 0 and observed_time_unix_nano != 0 and observed_time < Now() - Duration("360h")
+                metrics:
+                  datapoint:
+                    - time_unix_nano != 0 and time < Now() - Duration("360h")
+                traces:
+                  span:
+                    - start_time_unix_nano != 0 and start_time < Now() - Duration("360h")
             exporters:
               clickhousetraces:
                 datasource: tcp://signoz-telemetrystore-clickhouse-0-0:9000/signoz_traces
@@ -262,6 +328,9 @@ spec:
                     - otlp
                   processors:
                     - signozspanmetrics/delta
+                    - signozspanmapper
+                    - signozllmpricing
+                    - filter/drop_stale
                     - batch
                   exporters:
                     - clickhousetraces
@@ -271,6 +340,7 @@ spec:
                   receivers:
                     - otlp
                   processors:
+                    - filter/drop_stale
                     - batch
                   exporters:
                     - signozclickhousemetrics
@@ -280,6 +350,8 @@ spec:
                   receivers:
                     - otlp
                   processors:
+                    - signozlogsnormalizer
+                    - filter/drop_stale
                     - batch
                   exporters:
                     - clickhouselogsexporter
@@ -451,7 +523,6 @@ spec:
                 shard: "00"
             profiles:
                 default:
-                    allow_simdjson: 0
                     load_balancing: random
                     log_queries: 1
             quotas:
@@ -571,7 +642,6 @@ spec:
                 shard: "00"
             profiles:
                 default:
-                    allow_simdjson: 0
                     load_balancing: random
                     log_queries: 1
             quotas:

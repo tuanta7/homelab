@@ -9,14 +9,17 @@ check-ram:
 	@mem=$$(docker info --format '{{.MemTotal}}'); \
 	min=$$((6*1024*1024*1024)); \
 	if [ "$$mem" -lt "$$min" ]; then \
-		echo "Docker has $$((mem/1024/1024/1024))GB RAM allocated, need at least 6GB. Increase it in Docker Desktop > Settings > Resources."; \
+		echo "Docker has $$((mem/1024/1024/1024))GB RAM allocated, need at least 6GB."; \
 		exit 1; \
 	fi
 
-deploy: check-ram
+up: check-ram
 	# Open ports: 8080 (SigNoz UI), 4317 and 4318 (OTLP ingestion)
 	# and 8000 if enable the MCP server.
 	foundryctl cast -f casting.yaml
 
 verify:
-	docker ps
+	docker ps -a | grep signoz
+
+down:
+	docker compose -f ./pours/deployment/compose.yaml down

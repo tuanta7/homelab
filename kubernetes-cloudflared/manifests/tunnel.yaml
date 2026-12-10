@@ -21,6 +21,13 @@ spec:
       containers:
         - image: cloudflare/cloudflared:latest
           name: cloudflared
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           env:
             # Defines an environment variable for the tunnel token.
             - name: TUNNEL_TOKEN
