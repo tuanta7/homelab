@@ -6,6 +6,9 @@ spec:
   deployment:
     flavor: compose
     mode: docker
+  config:
+      data:
+        collector/agent/agent.yaml: |
 #  mcp:
 #    spec:
 #      enabled: true
