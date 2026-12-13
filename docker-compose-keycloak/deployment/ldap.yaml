@@ -1,0 +1,50 @@
+# Same network as keycloak.yaml, so Keycloak can reach ldap://openldap:389
+networks:
+  keycloak-network:
+    name: keycloak-network
+
+services:
+  openldap:
+    image: osixia/openldap:1.5.0
+    restart: unless-stopped
+    # --copy-service lets the container process the mounted bootstrap LDIF
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: ${LDAP_ORGANISATION:-Example}
+      LDAP_DOMAIN: ${LDAP_DOMAIN:-example.org} # base DN: dc=example,dc=org
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin} # bind DN: cn=admin,dc=example,dc=org
+      LDAP_TLS: "false"
+    ports:
+      - "389:389"
+    volumes:
+      - ./ldap/bootstrap.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-bootstrap.ldif:ro
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+    networks:
+      - keycloak-network
+
+  phpldapadmin:
+    image: phpldapadmin/phpldapadmin:2.3.13
+    restart: unless-stopped
+    environment:
+      # Laravel encryption key, required. Dev-only value; generate your own with:
+      #   echo "base64:$(openssl rand -base64 32)"
+      APP_KEY: ${PLA_APP_KEY:-base64:BlC4Q0CfRDS0UG823QUIL++QN9CjMtkjnkxpUhHB/ro=}
+      LDAP_HOST: openldap
+      LDAP_PORT: 389
+      LDAP_BASE_DN: dc=example,dc=org
+      # Account used to look up the login DN (anonymous reads are not allowed)
+      LDAP_USERNAME: cn=admin,dc=example,dc=org
+      LDAP_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin}
+      LDAP_LOGIN_ATTR: dn # log in with the full DN, e.g. cn=admin,dc=example,dc=org
+      LDAP_LOGIN_OBJECTCLASS: organizationalRole # only the cn=admin entry may log in to the UI
+    ports:
+      - "8083:8080"
+    depends_on:
+      - openldap
+    networks:
+      - keycloak-network
+
+volumes:
+  ldap_data:
+  ldap_config:

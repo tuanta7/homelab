@@ -25,7 +25,7 @@ services:
       KONG_PROXY_ERROR_LOG: /dev/stderr
       KONG_ADMIN_ERROR_LOG: /dev/stderr
       KONG_LOG_LEVEL: debug
-      #KONG_LICENSE_DATA: "${KONG_LICENSE_DATA}" # passed via environment variable
+      KONG_LICENSE_DATA: "${KONG_LICENSE_DATA}" 
     ports:
       - "8000:8000" # Proxy HTTP
       - "8443:8443" # Proxy HTTPS

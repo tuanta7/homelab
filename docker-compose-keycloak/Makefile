@@ -1,7 +1,7 @@
 up:
 	docker compose -f ./deployment/compose.yaml up -d
 
-down: 
+down:
 	docker compose -f ./deployment/compose.yaml down --volumes
 
 mock-up:

@@ -1,0 +1,8 @@
+# Loaded only on first start (when the ldap_data volume is empty).
+
+# Entry for the root DN. Binding uses LDAP_ADMIN_PASSWORD; the entry only
+# needs to exist because phpLDAPadmin looks up the DN after logging in.
+dn: cn=admin,dc=example,dc=org
+objectClass: organizationalRole
+cn: admin
+description: LDAP administrator

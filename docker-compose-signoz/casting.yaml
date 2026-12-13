@@ -7,8 +7,15 @@ spec:
     flavor: compose
     mode: docker
   config:
-      data:
-        collector/agent/agent.yaml: |
+    data:
+      receivers:
+        prometheus:
+          config:
+            scrape_configs:
+              - job_name: my-app
+                scrape_interval: 60s
+                static_configs:
+                  - targets: ["localhost:9090"]
 #  mcp:
 #    spec:
 #      enabled: true
