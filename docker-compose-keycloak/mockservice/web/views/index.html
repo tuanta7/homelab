@@ -1,0 +1,7 @@
+{{if .LoggedIn}}
+  <div hx-get="/partials/me" hx-trigger="load">Loading…</div>
+{{else}}
+  <p>You are not logged in.</p>
+  <!-- A full-page navigation, not an htmx request: the browser must go to Keycloak. -->
+  <a class="button" href="/login">Login with Keycloak</a>
+{{end}}

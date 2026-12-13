@@ -1,0 +1,14 @@
+<div class="card">
+  <h2>{{.User.Username}}</h2>
+  <p>Email: {{.User.Email}}<br>Subject: <code>{{.User.Subject}}</code></p>
+  <p>Roles:
+    {{range .User.Roles}}<span class="role">{{.}}</span>{{else}}<em>none (check the "roles" mapper)</em>{{end}}
+  </p>
+  <button hx-get="/partials/admin" hx-target="#result">Admin area</button>
+  <a href="/logout">Logout</a>
+  <div id="result"></div>
+  <details>
+    <summary>ID token claims</summary>
+    <pre>{{.User.Claims}}</pre>
+  </details>
+</div>

@@ -5,4 +5,4 @@ down:
 	docker compose -f ./deployment/compose.yaml down --volumes
 
 mock-up:
-	cd ./mockservice & go run ./cmd/
+	cd ./mockservice && go run ./cmd/
