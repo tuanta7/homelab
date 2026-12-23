@@ -1,0 +1,58 @@
+name: nginx-lb
+
+# Base stack: 3 mockserver instances + Prometheus + nginx exporter.
+# nginx itself comes from one of the overlays, merged in with a second -f:
+#   docker compose -f config/compose.yaml -f config/nginx.round-robin.yaml up -d
+
+networks:
+  nginx-lb:
+    name: nginx-lb
+
+x-mockserver: &mockserver
+  build: ../mockserver
+  image: nginx-lb/mockserver:local
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+  networks:
+    - nginx-lb
+
+services:
+  mock-1:
+    <<: *mockserver
+    environment:
+      INSTANCE_NAME: mock-1
+
+  mock-2:
+    <<: *mockserver
+    environment:
+      INSTANCE_NAME: mock-2
+
+  mock-3:
+    <<: *mockserver
+    environment:
+      INSTANCE_NAME: mock-3
+      DELAY: 300ms # Slow instance: visible difference between round-robin and least_conn
+
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - nginx-lb
+
+  # Reads nginx's stub_status. The service name "nginx" is the same in every overlay;
+  # with the base stack alone it reports nginx_up 0.
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    restart: unless-stopped
+    command:
+      - --nginx.scrape-uri=http://nginx:8081/stub_status
+    networks:
+      - nginx-lb

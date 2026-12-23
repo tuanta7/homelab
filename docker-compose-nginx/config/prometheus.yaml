@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: mockserver
+    static_configs:
+      - targets: ["mock-1:8080", "mock-2:8080", "mock-3:8080"]
+
+  - job_name: nginx
+    static_configs:
+      - targets: ["nginx-exporter:9113"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
